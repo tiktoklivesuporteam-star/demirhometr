@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>DemirHome | Lüks Mobilya Mağazası</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<style>
+    :root { --p:#b89669; --d:#2c2c2c; --l:#fdfdfd; --g:#777; --s:#27ae60; --e:#e74c3c; }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+    body{background:var(--l);color:var(--d);line-height:1.6;overflow-x:hidden;}
+    header{position:fixed;top:0;left:0;right:0;background:white;box-shadow:0 4px 20px rgba(0,0,0,0.1);z-index:1000;padding:1rem 5%;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-size:2rem;font-weight:900;color:var(--p);}
+    .logo span{color:var(--d);}
+    .user-area{display:flex;gap:15px;align-items:center;}
+    .user-area span{font-weight:600;}
+    .btn{padding:10px 24px;border:none;border-radius:50px;cursor:pointer;font-weight:600;transition:0.3s;}
+    .btn-p{background:var(--p);color:white;}
+    .btn-s{background:#eee;}
+    .btn:hover{transform:translateY(-3px);}
+    .container{max-width:1400px;margin:0 auto;padding:100px 20px 50px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:30px;}
+    .card{position:relative;background:white;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.1);transition:0.4s;cursor:pointer;}
+    .card:hover{transform:translateY(-15px);}
+    .card img{width:100%;height:300px;object-fit:cover;}
+    .badge{position:absolute;top:15px;left:15px;background:var(--p);color:white;padding:6px 14px;border-radius:20px;font-size:0.85rem;}
+    .badge.discount{background:var(--e);left:auto;right:15px;}
+    .info{padding:20px;}
+    .price del{color:var(--g);margin-right:10px;}
+    .price ins{color:var(--p);font-weight:700;font-size:1.4rem;text-decoration:none;}
+
+/* Modal */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1001;align-items:center;justify-content:center;padding:20px;}
+.modal-content{background:white;padding:30px;border-radius:16px;width:90%;max-width:600px;max-height:95vh;overflow-y:auto;position:relative;}
+.close-btn{position:absolute;top:15px;right:15px;background:var(--e);color:white;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;cursor:pointer;z-index:10;}
+.close-btn:hover{background:#c0392b;}
+
+.tabs{display:flex;margin-bottom:20px;border-bottom:2px solid #eee;}
+.tab-btn{flex:1;padding:15px;text-align:center;background:transparent;border:none;font-weight:600;cursor:pointer;transition:0.3s;}
+.tab-btn.active{background:var(--p);color:white;}
+
+input, select, textarea{width:100%;padding:14px;margin:10px 0;border:1px solid #ddd;border-radius:8px;font-size:1rem;}
+label{font-weight:600;margin-top:10px;display:block;}
+
+.product-detail .images{position:relative;overflow:hidden;border-radius:12px;margin-bottom:20px;}
+.main-img{width:100%;height:400px;object-fit:cover;border-radius:12px;}
+.thumbnails{display:flex;gap:10px;margin-top:10px;overflow-x:auto;padding:10px 0;}
+.thumb{cursor:pointer;width:80px;height:80px;object-fit:cover;border-radius:8px;border:3px solid #ddd;transition:0.3s;}
+.thumb.active{border-color:var(--p);}
+.prev-btn,.next-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.5);color:white;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;}
+.prev-btn{left:10px;}.next-btn{right:10px;}
+
+table{width:100%;border-collapse:collapse;margin-top:20px;background:white;border-radius:12px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,0.1);}
+th,td{padding:15px;text-align:left;border-bottom:1px solid #eee;}
+th{background:var(--p);color:white;}
+.status-yeni{background:#fff3cd;color:#856404;}
+.status-onaylandı{background:#d4edda;color:#155724;}
+.status-reddedildi{background:#f8d7da;color:#721c24;}
+.status-beklemede{background:#d1ecf1;color:#0c5460;}
+.dekont-img{max-width:100%;border-radius:8px;margin:10px 0;cursor:pointer;}
+
+.whatsapp{position:fixed;bottom:25px;right:25px;background:#25d366;color:white;width:65px;height:65px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;box-shadow:0 5px 25px rgba(0,0,0,0.3);z-index:999;animation:pulse 2s infinite;}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,0.7)}70%{box-shadow:0 0 0 20px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+
+.copy-btn{background:#eee;padding:8px 15px;border-radius:8px;margin-left:10px;cursor:pointer;font-size:0.9rem;}
+.copy-btn:hover{background:#ddd;}</style></head>
+<body>
+
+<header>
+    <div class="logo">Demir<span>Home</span></div>
+    <div class="user-area">
+        <span id="userInfo">Misafir</span>
+        <button class="btn btn-s" onclick="openModal('authModal')">Giriş / Kayıt</button>
+        <button class="btn btn-p" onclick="openAdmin()" id="adminBtn" style="display:none;">Admin Paneli</button>
+        <div style="position:relative;cursor:pointer;" onclick="toggleCart()">
+            <i class="fas fa-shopping-bag" style="font-size:1.6rem;"></i>
+            <span class="cart-count" id="cartCount">0</span>
+        </div>
+    </div>
+</header>
+
+<a href="https://wa.me/905545341612" class="whatsapp" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+</a>
+
+<div class="container">
+    <h1 style="text-align:center;font-size:3rem;margin:2rem 0;color:var(--p);">DemirHome Premium Koleksiyon</h1>
+    <div class="grid" id="products"></div>
+</div>
+
+<!-- Giriş & Kayıt Modal -->
+<div class="modal" id="authModal">
+    <div class="modal-content">
+        <div class="close-btn" onclick="closeModal('authModal')">&times;</div>
+        <h2 style="text-align:center;margin-bottom:20px;">Hoş Geldiniz</h2>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showAuthTab('login')">Giriş Yap</button>
+            <button class="tab-btn" onclick="showAuthTab('register')">Kayıt Ol</button>
+        </div>
+        <div id="login">
+            <input type="text" id="loginUser" placeholder="Kullanıcı adı">
+            <input type="password" id="loginPass" placeholder="Şifre">
+            <button class="btn btn-p" style="width:100%;margin-top:15px;" onclick="login()">Giriş Yap</button>
+        </div>
+        <div id="register" style="display:none;">
+            <input type="text" id="regName" placeholder="Ad Soyad">
+            <input type="text" id="regUser" placeholder="Kullanıcı adı">
+            <input type="password" id="regPass" placeholder="Şifre (min. 6 karakter)">
+            <input type="password" id="regPass2" placeholder="Şifre Tekrar">
+            <button class="btn btn-p" style="width:100%;margin-top:15px;" onclick="register()">Kayıt Ol</button>
+        </div>
+    </div>
+</div>
+
+<!-- Ürün Detay Modal -->
+<div class="modal" id="productModal">
+    <div class="modal-content product-detail" style="max-width:1000px;">
+        <div class="close-btn" onclick="closeModal('productModal')">&times;</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;">
+            <div class="images">
+                <img id="mainImage" class="main-img" src="" alt="">
+                <button class="prev-btn" onclick="changePhoto(-1)"><</button>
+                <button class="next-btn" onclick="changePhoto(1)">></button>
+                <div class="thumbnails" id="thumbnails"></div>
+            </div>
+            <div>
+                <h2 id="detailName"></h2>
+                <p class="price" id="detailPrice"></p>
+                <div style="background:#f8f9fa;padding:20px;border-radius:12px;margin:20px 0;">
+                    <h3>Ürün Açıklaması</h3>
+                    <p id="detailDesc"></p>
+                </div>
+                <div style="background:#f0f0f0;padding:15px;border-radius:8px;">
+                    <strong>Ölçüler:</strong> <span id="detailSize"></span>
+                </div>
+                <button class="btn btn-p" style="width:100%;margin-top:20px;padding:15px;font-size:1.2rem;" onclick="addToCart(currentProduct)">Sepete Ekle</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sepet Modal -->
+<div class="modal" id="cartModal">
+    <div class="modal-content">
+        <div class="close-btn" onclick="closeModal('cartModal')">&times;</div>
+        <h2>Sepetiniz</h2>
+        <div class="cart-items" id="cartItems"></div>
+        <p><strong>Toplam Tutar: <span id="cartTotal">0</span> TL</strong></p>
+        <button class="btn btn-p" style="width:100%;margin-top:15px;" onclick="proceedToPayment()">Ödemeye Geç</button>
+    </div>
+</div>
+
+<!-- Ödeme Modal -->
+<div class="modal" id="paymentModal">
+    <div class="modal-content">
+        <div class="close-btn" onclick="closeModal('paymentModal')">&times;</div>
+        <h2>Siparişi Tamamla</h2>
+        <p><strong>Toplam Tutar: <span id="totalPrice">0</span> TL</strong></p>
+        <hr>
+        <h3>Teslimat Bilgileri</h3>
+        <input type="text" id="addressName" placeholder="Ad Soyad" required>
+        <input type="tel" id="phone" placeholder="Telefon (5xxxxxxxxx)" required>
+        <input type="text" id="tc" placeholder="T.C. Kimlik No (Fatura için opsiyonel)">
+        <input type="text" id="il" placeholder="İl" required>
+        <input type="text" id="ilce" placeholder="İlçe" required>
+        <textarea id="address" rows="3" placeholder="Açık Adres" required></textarea>
+        
+    <hr>
+    <h3>Banka Bilgileri</h3>
+    <div id="bankInfo" style="background:#f8f9fa;padding:15px;border-radius:8px;">
+        <p><strong id="bankNameDisplay">Ziraat Bankası</strong>
+
+        IBAN: <span id="ibanText"></span> 
+        <span class="copy-btn" onclick="copyToClipboard(document.getElementById('ibanText').textContent)">Kopyala</span>
+
+        Hesap Adı: <span id="accountNameDisplay"></span>
+
+        Açıklama: <span id="orderCode"></span></p>
+    </div>
+    <hr>
+    <input type="file" id="dekontFile" accept="image/*" required>
+    <img id="dekontPreview" style="max-width:100%;display:none;margin:10px 0;border-radius:8px;">
+    <button class="btn btn-p" style="width:100%;padding:15px;margin-top:15px;" onclick="submitPayment()">Siparişi Tamamla</button>
+</div></div>
+
+<!-- Admin Panel -->
+<div class="modal" id="adminModal">
+    <div class="modal-content" style="max-width:1400px;">
+        <div class="close-btn" onclick="closeModal('adminModal')">&times;</div>
+        <h2>Admin Paneli - Hoş geldin, <span id="adminName"></span></h2>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="adminTab('orders')">Siparişler</button>
+            <button class="tab-btn" onclick="adminTab('users')">Kullanıcılar</button>
+            <button class="tab-btn" onclick="adminTab('products')">Ürünler</button>
+            <button class="tab-btn" onclick="adminTab('settings')">Ayarlar</button>
+        </div>
+
+    <div id="adminOrders"></div>
+    <div id="adminUsers" style="display:none;"></div>
+
+    <div id="adminProducts" style="display:none;">
+        <h3>Yeni Ürün Ekle</h3>
+        <input type="text" id="newName" placeholder="Ürün Adı">
+        <textarea id="newDesc" placeholder="Açıklama" rows="3"></textarea>
+        <input type="text" id="newSize" placeholder="Ölçüler">
+        <label>Fotoğraf 1:</label>
+        <input type="file" id="newPhoto1" accept="image/*">
+        <label>Fotoğraf 2:</label>
+        <input type="file" id="newPhoto2" accept="image/*">
+        <label>Fotoğraf 3:</label>
+        <input type="file" id="newPhoto3" accept="image/*">
+        <div id="photoPreview" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;"></div>
+        <input type="number" id="newPrice" placeholder="Fiyat (TL)">
+        <input type="text" id="newOldPrice" placeholder="İndirimli Eski Fiyat">
+        <button class="btn btn-p" onclick="addProductFromInput()">Ürün Ekle</button>
+        <hr>
+        <h3>Mevcut Ürünler</h3>
+        <div id="productList"></div>
+    </div>
+
+    <div id="adminSettings" style="display:none;">
+        <h3>Banka & Site Ayarları</h3>
+        <label>Banka Adı</label>
+        <input type="text" id="newBankName" placeholder="Örn: Ziraat Bankası">
+        <label>IBAN</label>
+        <input type="text" id="newIban" placeholder="TR ile başlayarak">
+        <label>Hesap Sahibi Adı Soyadı / Ünvan</label>
+        <input type="text" id="newAccountName" placeholder="DEMİR HOME MOBİLYA">
+        <label>Ödeme Açıklama Şablonu (Sipariş Kodu için {code} kullanın)</label>
+        <input type="text" id="newPaymentDesc" placeholder="Örn: Sipariş {code} için ödeme">
+        <button class="btn btn-p" onclick="updateBankInfo()">Kaydet</button>
+        <hr>
+        <h3>Admin Şifre Değiştir</h3>
+        <input type="password" id="oldPass" placeholder="Eski Şifre">
+        <input type="password" id="newPass1" placeholder="Yeni Şifre">
+        <input type="password" id="newPass2" placeholder="Yeni Şifre Tekrar">
+        <button class="btn btn-p" onclick="changeAdminPass()">Şifreyi Değiştir</button>
+    </div>
+</div></div>
+
+<!-- Sipariş Detay Modal (Admin) -->
+<div class="modal" id="orderDetailModal">
+    <div class="modal-content" style="max-width:900px;">
+        <div class="close-btn" onclick="closeModal('orderDetailModal')">&times;</div>
+        <h2>Sipariş Detayı - <span id="detailCode"></span></h2>
+        <div id="orderDetailContent"></div>
+    </div>
+</div>
+
+<script>
+// Başlangıç ayarları
+if(!localStorage.getItem('users')) {
+    localStorage.setItem('users', JSON.stringify([
+        {username: 'admin', password: 'demir123', name: 'Yönetici', role: 'admin'}
+    ]));
+}
+if(!localStorage.getItem('bankName')) localStorage.setItem('bankName', 'Ziraat Bankası');
+if(!localStorage.getItem('iban')) localStorage.setItem('iban', 'TR 12 0001 0000 1234 5678 9012 34');
+if(!localStorage.getItem('accountName')) localStorage.setItem('accountName', 'DEMİR HOME MOBİLYA');
+if(!localStorage.getItem('paymentDesc')) localStorage.setItem('paymentDesc', 'Sipariş {code}');
+
+let currentUser = null;
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+let currentProduct = null;
+let currentPhotoIndex = 0;
+let tempPhotos = []; // yeni ürün için seçilen fotoğraflar
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => alert('IBAN kopyalandı!'));
+}
+
+function updateCart() {
+    const count = cart.reduce((a,c) => a + c.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+    localStorage.setItem('cart', JSON.stringify(cart));
+    loadProducts();
+}
+updateCart();
+
+function showAuthTab(tab) {
+    document.querySelectorAll('#login, #register').forEach(el => el.style.display = 'none');
+    document.getElementById(tab).style.display = 'block';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+function login() {
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const found = users.find(u => u.username === user && u.password === pass);
+    if(found) {
+        currentUser = found;
+        document.getElementById('userInfo').textContent = found.name;
+        document.getElementById('authModal').style.display = 'none';
+        if(found.role === 'admin') document.getElementById('adminBtn').style.display = 'block';
+        checkNotifications(); // girişte bildirim kontrol
+    } else alert('Hatalı giriş!');
+}
+
+function register() {
+    const name = document.getElementById('regName').value.trim();
+    const user = document.getElementById('regUser').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const pass2 = document.getElementById('regPass2').value;
+    if(pass.length < 6) return alert('Şifre en az 6 karakter!');
+    if(pass !== pass2) return alert('Şifreler eşleşmiyor!');
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    if(users.some(u => u.username === user)) return alert('Kullanıcı adı alınmış!');
+    users.push({username: user, password: pass, name, role: 'user'});
+    localStorage.setItem('users', JSON.stringify(users));
+    alert('Kayıt başarılı! Giriş yapabilirsiniz.');
+    showAuthTab('login');
+}
+
+// Bildirim kontrolü (onay/red)
+function checkNotifications() {
+    const notifications = JSON.parse(localStorage.getItem('notifications') || '{}');
+    if(notifications[currentUser.username]) {
+        alert('Bildirim: ' + notifications[currentUser.username]);
+        delete notifications[currentUser.username];
+        localStorage.setItem('notifications', JSON.stringify(notifications));
+    }
+}
+
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function openProductDetail(p) {
+    currentProduct = p;
+    currentPhotoIndex = 0;
+    document.getElementById('detailName').textContent = p.name;
+    document.getElementById('detailPrice').innerHTML = p.oldPrice ? `<del>${p.oldPrice}</del> <ins>${p.price.toLocaleString()} TL</ins>` : `<ins>${p.price.toLocaleString()} TL</ins>`;
+    document.getElementById('detailDesc').textContent = p.desc || "Yüksek kaliteli ürün.";
+    document.getElementById('detailSize').textContent = p.size || "-";
+
+    const photos = p.photos || [p.img];
+    document.getElementById('mainImage').src = photos[0];
+    document.getElementById('thumbnails').innerHTML = photos.map((src,i) => 
+        `<img src="${src}" class="thumb ${i===0?'active':''}" onclick="setMainPhoto(${i})">`
+    ).join('');
+    openModal('productModal');
+}
+
+function changePhoto(dir) {
+    const photos = currentProduct.photos || [currentProduct.img];
+    currentPhotoIndex = (currentPhotoIndex + dir + photos.length) % photos.length;
+    document.getElementById('mainImage').src = photos[currentPhotoIndex];
+    document.querySelectorAll('.thumb').forEach((t,i) => t.classList.toggle('active', i === currentPhotoIndex));
+}
+
+function setMainPhoto(i) {
+    currentPhotoIndex = i;
+    changePhoto(0);
+}
+
+function addToCart(product) {
+    const existing = cart.find(item => item.name === product.name);
+    if(existing) existing.qty += 1;
+    else cart.push({...product, qty: 1});
+    updateCart();
+    alert(product.name + ' sepete eklendi!');
+    closeModal('productModal');
+}
+
+function toggleCart() {
+    if(cart.length === 0) return alert('Sepet boş!');
+    if(!currentUser) return openModal('authModal');
+    loadCartItems();
+    openModal('cartModal');
+}
+
+function loadCartItems() {
+    const itemsDiv = document.getElementById('cartItems');
+    const totalSpan = document.getElementById('cartTotal');
+    let html = '';
+    let total = 0;
+    cart.forEach((item, i) => {
+        const itemTotal = item.price * item.qty;
+        total += itemTotal;
+        html += `
+            <div class="cart-item">
+                <span class="cart-item-name">${item.name} (${item.qty} x ${item.price.toLocaleString()} TL)</span>
+                <span class="cart-item-price">${itemTotal.toLocaleString()} TL</span>
+                <div class="qty-controls">
+                    <button class="qty-btn" onclick="changeQty(${i},-1)">-</button>
+                    <span>${item.qty}</span>
+                    <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+                </div>
+            </div>`;
+    });
+    itemsDiv.innerHTML = html;
+    totalSpan.textContent = total.toLocaleString();
+}
+
+function changeQty(i, delta) {
+    cart[i].qty += delta;
+    if(cart[i].qty < 1) cart.splice(i,1);
+    updateCart();
+    loadCartItems();
+}
+
+function proceedToPayment() {
+    closeModal('cartModal');
+
+    setTimeout(() => {
+        const total = cart.reduce((a,p) => a + p.price*p.qty, 0);
+        document.getElementById('totalPrice').textContent = total.toLocaleString();
+
+        const orderCode = 'DMH' + Date.now().toString().slice(-8);
+        document.getElementById('orderCode').textContent =
+            localStorage.getItem('paymentDesc').replace('{code}', orderCode);
+
+        document.getElementById('ibanText').textContent = localStorage.getItem('iban');
+        document.getElementById('bankNameDisplay').textContent = localStorage.getItem('bankName');
+        document.getElementById('accountNameDisplay').textContent = localStorage.getItem('accountName');
+
+        openModal('paymentModal');
+    }, 200);
+}
+
+
+function submitPayment() {
+    const file = document.getElementById('dekontFile').files[0];
+    if(!file) return alert('Dekont fotoğrafı zorunlu!');
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const order = {
+            id: Date.now(),
+            code: document.getElementById('orderCode').textContent,
+           date: new Date().toLocaleDateString('tr-TR'),
+
+            user: currentUser.name,
+            username: currentUser.username,
+            items: cart,
+            total: cart.reduce((a,p) => a + p.price*p.qty, 0),
+           address: {
+    name: document.getElementById('addressName').value || "-",
+    phone: document.getElementById('phone').value || "-",
+    tc: document.getElementById('tc').value || "-",
+    il: document.getElementById('il').value || "-",
+    ilce: document.getElementById('ilce').value || "-",
+    address: document.getElementById('address').value || "-"
+},
+
+            dekont: e.target.result,
+            status: 'Yeni',
+            statusNote: ''
+        };
+        const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+        orders.push(order);
+        localStorage.setItem('orders', JSON.stringify(orders));
+        cart = [];
+        updateCart();
+        closeModal('paymentModal');
+        alert('Sipariş alındı! Onay bekleniyor...');
+    };
+    reader.readAsDataURL(file);
+}
+
+// Admin Fonksiyonları
+function openAdmin() {
+    if(currentUser?.role !== 'admin') return alert('Yetkisiz!');
+    document.getElementById('adminName').textContent = currentUser.name;
+    openModal('adminModal');
+    adminTab('orders');
+}
+
+function adminTab(tab) {
+    document.querySelectorAll('#adminOrders,#adminUsers,#adminProducts,#adminSettings').forEach(el => el.style.display = 'none');
+    document.getElementById('admin' + tab.charAt(0).toUpperCase() + tab.slice(1)).style.display = 'block';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    if(tab === 'orders') loadAdminOrders();
+    if(tab === 'users') loadAdminUsers();
+    if(tab === 'products') loadAdminProducts();
+    if(tab === 'settings') loadSettings();
+}
+
+function loadSettings() {
+    document.getElementById('newBankName').value = localStorage.getItem('bankName');
+    document.getElementById('newIban').value = localStorage.getItem('iban');
+    document.getElementById('newAccountName').value = localStorage.getItem('accountName');
+    document.getElementById('newPaymentDesc').value = localStorage.getItem('paymentDesc');
+}
+
+function updateBankInfo() {
+    const bank = document.getElementById('newBankName').value.trim();
+    const iban = document.getElementById('newIban').value.trim();
+    const acc = document.getElementById('newAccountName').value.trim();
+    const desc = document.getElementById('newPaymentDesc').value.trim();
+    if(!bank || !iban.startsWith('TR')) return alert('Banka adı ve geçerli IBAN girin!');
+    localStorage.setItem('bankName', bank);
+    localStorage.setItem('iban', iban);
+    localStorage.setItem('accountName', acc);
+    localStorage.setItem('paymentDesc', desc);
+    alert('Banka bilgileri güncellendi!');
+}
+
+function changeAdminPass() {
+    const old = document.getElementById('oldPass').value;
+    const new1 = document.getElementById('newPass1').value;
+    const new2 = document.getElementById('newPass2').value;
+    if(new1 !== new2) return alert('Yeni şifreler eşleşmiyor!');
+    if(new1.length < 6) return alert('Şifre min. 6 karakter!');
+    const users = JSON.parse(localStorage.getItem('users'));
+    const admin = users.find(u => u.username === 'admin');
+    if(admin.password !== old) return alert('Eski şifre yanlış!');
+    admin.password = new1;
+    localStorage.setItem('users', JSON.stringify(users));
+    alert('Şifre değiştirildi!');
+}
+
+// Yeni ürün ekleme (dosyadan)
+function handlePhotoInput(inputId) {
+    const file = document.getElementById(inputId).files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const preview = document.getElementById('photoPreview');
+            const existingImg = preview.querySelector(`[data-input="${inputId}"]`);
+            if (existingImg) {
+                existingImg.src = ev.target.result;
+            } else {
+                const img = document.createElement('img');
+                img.src = ev.target.result;
+                img.style.width = '100px';
+                img.style.borderRadius = '8px';
+                img.dataset.input = inputId;
+                preview.appendChild(img);
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+}
+document.getElementById('newPhoto1').addEventListener('change', () => handlePhotoInput('newPhoto1'));
+document.getElementById('newPhoto2').addEventListener('change', () => handlePhotoInput('newPhoto2'));
+document.getElementById('newPhoto3').addEventListener('change', () => handlePhotoInput('newPhoto3'));
+
+function addProductFromInput() {
+    const name = document.getElementById('newName').value.trim();
+    const price = parseInt(document.getElementById('newPrice').value);
+    const size = document.getElementById('newSize').value;
+    const desc = document.getElementById('newDesc').value;
+    const oldPrice = document.getElementById('newOldPrice').value;
+
+    if (!name || !price) {
+        alert("Lütfen ürün adı ve fiyat girin!");
+        return;
+    }
+
+    const photos = [];
+    const files = [
+        newPhoto1.files[0],
+        newPhoto2.files[0],
+        newPhoto3.files[0]
+    ].filter(f => f);
+
+    if (files.length === 0) {
+        alert("En az 1 fotoğraf eklemelisiniz!");
+        return;
+    }
+
+    let loaded = 0;
+    const products = JSON.parse(localStorage.getItem('products') || '[]');
+
+    files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            photos.push(e.target.result);
+            loaded++;
+
+            if (loaded === files.length) {
+                products.push({
+                    name,
+                    price,
+                    desc,
+                    size,
+                    photos,
+                    img: photos[0],
+                    oldPrice: oldPrice || null
+                });
+
+                localStorage.setItem('products', JSON.stringify(products));
+
+                alert("Ürün eklendi!");
+                loadProducts();
+                loadAdminProducts();
+            }
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+
+
+function loadAdminOrders() {
+    const orders = JSON.parse(localStorage.getItem('orders') || '[]').reverse();
+    let html = `<table><tr><th>Kod</th><th>Tarih</th><th>Müşteri</th><th>Telefon</th><th>Toplam</th><th>Durum</th><th>İşlem</th></tr>`;
+    orders.forEach(o => {
+        const cls = o.status === 'Yeni' ? 'yeni' : o.status === 'Onaylandı' ? 'onaylandı' : 'reddedildi';
+        html += `<tr class="status-${cls}">
+            <td>${o.code}</td>
+            <td>${o.date}</td>
+            <td>${o.user}<br><small>${o.username}</small></td>
+            <td>${o.address.phone}</td>
+            <td>${o.total.toLocaleString()} TL</td>
+            <td>${o.status} ${o.statusNote ? '<br><small>'+o.statusNote+'</small>' : ''}</td>
+            <td>
+                <button class="btn" style="background:#17a2b8;margin:2px;" onclick="showOrderDetail(${o.id})">Detay</button>
+                <button class="btn" style="background:green;margin:2px;" onclick="updateOrderStatus(${o.id},'Onaylandı','')">Onayla</button>
+                <button class="btn" style="background:red;margin:2px;" onclick="showRejectReason(${o.id})">Reddet</button>
+            </td>
+        </tr>`;
+    });
+    html += '</table>';
+    document.getElementById('adminOrders').innerHTML = html || '<p>Sipariş yok.</p>';
+}
+
+function showRejectReason(orderId) {
+    const reason = prompt('Red sebebi (örn: Ödeme hatası, geçersiz adres vb.)');
+    if(reason !== null) updateOrderStatus(orderId, 'Reddedildi', reason);
+}
+
+function updateOrderStatus(id, status, note = '') {
+    const orders = JSON.parse(localStorage.getItem('orders'));
+    const order = orders.find(o => o.id === id);
+    order.status = status;
+    if(note) order.statusNote = note;
+    localStorage.setItem('orders', JSON.stringify(orders));
+
+    // Kullanıcıya bildirim
+    if(status === 'Onaylandı') {
+        const notifs = JSON.parse(localStorage.getItem('notifications') || '{}');
+        notifs[order.username] = `Siparişiniz (${order.code}) onaylandı! Kargoya verilecektir.`;
+        localStorage.setItem('notifications', JSON.stringify(notifs));
+    } else if(status === 'Reddedildi') {
+        const notifs = JSON.parse(localStorage.getItem('notifications') || '{}');
+        notifs[order.username] = `Siparişiniz (${order.code}) reddedildi. Sebep: ${note}`;
+        localStorage.setItem('notifications', JSON.stringify(notifs));
+    }
+
+    loadAdminOrders();
+    alert('Durum güncellendi!');
+}
+
+function showOrderDetail(id) {
+    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    const o = orders.find(x => x.id === id);
+    let html = `
+        <p><strong>Müşteri:</strong> ${o.user} (${o.username})</p>
+        <p><strong>Telefon:</strong> ${o.address.phone}</p>
+        <p><strong>Adres:</strong> ${o.address.il}/${o.address.ilce} - ${o.address.address}</p>
+        <p><strong>Tarih:</strong> ${o.date}</p>
+        <p><strong>Toplam:</strong> ${o.total.toLocaleString()} TL</p>
+        <h4>Ürünler:</h4><ul>`;
+    o.items.forEach(i => {
+        html += `<li>${i.name} x${i.qty} = ${ (i.price*i.qty).toLocaleString()} TL</li>`;
+    });
+    html += `</ul>
+        <p><strong>Durum:</strong> ${o.status} ${o.statusNote ? '('+o.statusNote+')' : ''}</p>
+        <p><strong>Dekont:</strong><br><img src="${o.dekont}" class="dekont-img" onclick="window.open(this.src)"></p>`;
+    document.getElementById('detailCode').textContent = o.code;
+    document.getElementById('orderDetailContent').innerHTML = html;
+    openModal('orderDetailModal');
+}
+
+function loadAdminUsers() {
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    let html = '<h3>Kullanıcılar</h3><table><tr><th>Kullanıcı</th><th>Ad Soyad</th><th>Rol</th></tr>';
+    users.forEach(u => {
+        html += `<tr><td>${u.username}</td><td>${u.name}</td><td>${u.role === 'admin' ? 'Yönetici' : 'Üye'}</td></tr>`;
+    });
+    html += '</table>';
+    document.getElementById('adminUsers').innerHTML = html;
+}
+
+function loadAdminProducts() {
+    const products = JSON.parse(localStorage.getItem('products') || '[]');
+    let html = '<table><tr><th>Resim</th><th>Ürün</th><th>Fiyat</th><th>Eski Fiyat</th><th>İşlem</th></tr>';
+    products.forEach((p, i) => {
+        html += `<tr>
+            <td><img src="${p.img}" style="width:80px;border-radius:8px;"></td>
+            <td>${p.name}</td>
+            <td><input type="number" value="${p.price}" id="p_${i}"></td>
+            <td><input type="text" value="${p.oldPrice || ''}" id="op_${i}"></td>
+            <td>
+                <button class="btn" style="background:blue;" onclick="updateProd(${i})">Güncelle</button>
+                <button class="btn" style="background:red;" onclick="delProd(${i})">Sil</button>
+            </td>
+        </tr>`;
+    });
+    html += '</table>';
+    document.getElementById('productList').innerHTML = html;
+}
+
+function updateProd(i) {
+    const prods = JSON.parse(localStorage.getItem('products'));
+    prods[i].price = parseInt(document.getElementById(`p_${i}`).value);
+    prods[i].oldPrice = document.getElementById(`op_${i}`).value || null;
+    localStorage.setItem('products', JSON.stringify(prods));
+    alert('Güncellendi');
+    loadProducts();
+}
+
+function delProd(i) {
+    if(confirm('Silinsin mi?')) {
+        const prods = JSON.parse(localStorage.getItem('products'));
+        prods.splice(i,1);
+        localStorage.setItem('products', JSON.stringify(prods));
+        loadAdminProducts();
+        loadProducts();
+    }
+}
+
+function loadProducts() {
+    let products = JSON.parse(localStorage.getItem('products') || '[]');
+    if(products.length === 0) {
+        products = [
+            {name:"Monaco Lüks Köşe Koltuk",desc:"İtalyan deri",size:"340x220x95 cm",photos:["https://images.unsplash.com/photo-1555041469-9174ce1f2e30?q=80&w=800"],img:"https://images.unsplash.com/photo-1555041469-9174ce1f2e30?q=80&w=800",price:54900,oldPrice:"72900 TL"},
+            {name:"Queen Yatak Odası",desc:"Masif ahşap",size:"340x220x95 cm",photos:["https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=800"],img:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=800",price:38900,oldPrice:"57900 TL"}
+        ];
+        localStorage.setItem('products', JSON.stringify(products));
+    }
+
+    const container = document.getElementById('products');
+    container.innerHTML = products.map(p => `
+        <div class="card">
+            ${p.oldPrice ? '<span class="badge discount">-35%</span>' : ''}
+            <img src="${p.img}" alt="${p.name}" onclick='openProductDetail(${JSON.stringify(p)})'>
+            <div class="info">
+                <h3 onclick='openProductDetail(${JSON.stringify(p)})'>${p.name}</h3>
+                <p class="price">${p.oldPrice ? '<del>'+p.oldPrice+'</del>' : ''} 
+                <ins>${p.price.toLocaleString()} TL</ins></p>
+                <button class="btn btn-p" onclick='addToCart(${JSON.stringify(p)})'>Sepete Ekle</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+       
+</script>
+
+    
+</body>
+</html>
